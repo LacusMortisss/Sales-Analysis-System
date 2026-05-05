@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>销售客户心理分析系统</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "WenQuanYi Micro Hei", sans-serif;
+  background: #f0f4f8;
+  color: #2d3748;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+/* ========== Header ========== */
+.header {
+  text-align: center;
+  padding: 40px 20px 32px;
+  background: linear-gradient(135deg, #1a365d 0%, #2a4a7f 100%);
+  border-radius: 16px;
+  margin-bottom: 28px;
+  box-shadow: 0 4px 20px rgba(26, 54, 93, 0.25);
+}
+
+.header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.header .subtitle {
+  font-size: 14px;
+  color: #cbd5e0;
+  font-weight: 400;
+}
+
+/* ========== Input Section ========== */
+.input-section {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  margin-bottom: 28px;
+}
+
+.input-section textarea {
+  width: 100%;
+  min-height: 180px;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  font-size: 15px;
+  font-family: inherit;
+  color: #2d3748;
+  resize: vertical;
+  transition: border-color 0.25s, box-shadow 0.25s;
+  outline: none;
+  line-height: 1.7;
+}
+
+.input-section textarea:focus {
+  border-color: #1a365d;
+  box-shadow: 0 0 0 3px rgba(26, 54, 93, 0.12);
+}
+
+.input-section textarea::placeholder {
+  color: #a0aec0;
+}
+
+.input-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.char-count {
+  font-size: 13px;
+  color: #718096;
+  white-space: nowrap;
+}
+
+.char-count.over-limit {
+  color: #e53e3e;
+  font-weight: 600;
+}
+
+.btn-analyze {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 36px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1a365d 0%, #2a4a7f 100%);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: opacity 0.25s, transform 0.15s, box-shadow 0.25s;
+  box-shadow: 0 2px 10px rgba(26, 54, 93, 0.3);
+  letter-spacing: 1px;
+}
+
+.btn-analyze:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(26, 54, 93, 0.4);
+}
+
+.btn-analyze:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-analyze:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Spinner */
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ========== Error Message ========== */
+.error-box {
+  display: none;
+  background: #fff5f5;
+  border: 1px solid #fed7d7;
+  border-left: 4px solid #e53e3e;
+  color: #c53030;
+  padding: 14px 20px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  align-items: center;
+  gap: 10px;
+}
+
+.error-box.show {
+  display: flex;
+}
+
+.error-box .error-icon {
+  flex-shrink: 0;
+  font-size: 18px;
+}
+
+/* ========== Results Section ========== */
+.results-section {
+  display: none;
+}
+
+.results-section.show {
+  display: block;
+}
+
+.results-section .section-divider {
+  font-size: 13px;
+  color: #a0aec0;
+  text-align: center;
+  margin: 8px 0 24px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+/* ========== Card Grid ========== */
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+@media (max-width: 768px) {
+  .card-grid {
+    grid-template-columns: 1fr;
+  }
+  .header h1 {
+    font-size: 22px;
+  }
+  .input-section {
+    padding: 18px;
+  }
+  .input-section textarea {
+    min-height: 140px;
+    font-size: 14px;
+  }
+  .btn-analyze {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ========== Card ========== */
+.card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.25s;
+}
+
+.card:hover {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.1);
+}
+
+.card.full-width {
+  grid-column: 1 / -1;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.card-icon.needs { background: #ebf4ff; color: #3182ce; }
+.card-icon.intent { background: #f0fff4; color: #38a169; }
+.card-icon.personality { background: #faf5ff; color: #805ad5; }
+.card-icon.profile { background: #fffaf0; color: #dd6b20; }
+.card-icon.marketing { background: #fff5f5; color: #e53e3e; }
+
+.card-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #1a202c;
+}
+
+/* ========== Card Content Common ========== */
+.field-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #718096;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  margin-top: 14px;
+}
+
+.field-label:first-child {
+  margin-top: 0;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  background: #edf2f7;
+  color: #4a5568;
+}
+
+.tag.intent-tag {
+  background: #f0fff4;
+  color: #276749;
+}
+
+.tag.marketing-tag {
+  background: #fefcbf;
+  color: #975a16;
+}
+
+.tag.caution-tag {
+  background: #fff5f5;
+  color: #c53030;
+}
+
+/* ========== Intent Level Badge ========== */
+.intent-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.intent-level.high {
+  background: #c6f6d5;
+  color: #22543d;
+}
+
+.intent-level.medium {
+  background: #fefcbf;
+  color: #975a16;
+}
+
+.intent-level.low {
+  background: #fed7d7;
+  color: #9b2c2c;
+}
+
+.intent-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.intent-dot.high { background: #38a169; }
+.intent-dot.medium { background: #d69e2e; }
+.intent-dot.low { background: #e53e3e; }
+
+/* ========== Progress Bars ========== */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.progress-label {
+  width: 70px;
+  font-size: 13px;
+  color: #4a5568;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.progress-bar-wrapper {
+  flex: 1;
+  height: 20px;
+  background: #edf2f7;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  position: relative;
+}
+
+.progress-bar-fill.score { background: linear-gradient(90deg, #38a169, #48bb78); }
+.progress-bar-fill.personality { background: linear-gradient(90deg, #667eea, #764ba2); }
+
+.progress-value {
+  width: 32px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #2d3748;
+  flex-shrink: 0;
+  text-align: left;
+}
+
+/* Score progress bar */
+.score-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.score-bar .progress-bar-wrapper {
+  height: 24px;
+  flex: 1;
+}
+
+.score-bar .score-number {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a365d;
+  flex-shrink: 0;
+  min-width: 48px;
+  text-align: center;
+}
+
+/* ========== Profile Type Badges ========== */
+.profile-types {
+  margin-bottom: 12px;
+}
+
+.profile-type-badge {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #1a365d, #2a4a7f);
+  color: #ffffff;
+  letter-spacing: 1px;
+}
+
+/* ========== Priority Badge ========== */
+.priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.priority-badge.high {
+  background: #c6f6d5;
+  color: #22543d;
+}
+
+.priority-badge.medium {
+  background: #fefcbf;
+  color: #975a16;
+}
+
+.priority-badge.low {
+  background: #fed7d7;
+  color: #9b2c2c;
+}
+
+/* ========== Summary Text ========== */
+.summary-text {
+  font-size: 14px;
+  color: #4a5568;
+  line-height: 1.7;
+  background: #f7fafc;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border-left: 3px solid #cbd5e0;
+}
+
+/* ========== List Item ========== */
+.evidence-list {
+  list-style: none;
+  padding: 0;
+}
+
+.evidence-list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 14px;
+  color: #4a5568;
+  margin-bottom: 6px;
+  line-height: 1.6;
+}
+
+.evidence-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cbd5e0;
+}
+
+.evidence-list li.intent-evidence::before { background: #38a169; }
+.evidence-list li.marketing-point::before { background: #ecc94b; }
+.evidence-list li.caution::before { background: #fc8181; }
+
+/* ========== Text line ========== */
+.text-line {
+  font-size: 14px;
+  color: #4a5568;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+
+.text-line:last-child {
+  margin-bottom: 0;
+}
+
+/* ========== Thinking Panel ========== */
+.thinking-panel {
+  display: none;
+  margin-top: 24px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+}
+
+.thinking-panel.show {
+  display: block;
+}
+
+.thinking-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.thinking-header .thinking-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.thinking-header .thinking-status {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.thinking-toggle {
+  font-size: 16px;
+  color: #94a3b8;
+  transition: color 0.2s, transform 0.3s;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.thinking-toggle:hover {
+  color: #e2e8f0;
+}
+
+.thinking-panel.collapsed .thinking-toggle {
+  transform: rotate(-90deg);
+}
+
+.thinking-panel.collapsed .thinking-content {
+  display: none;
+}
+
+.thinking-content {
+  background: #0d1117;
+  padding: 16px 20px;
+  max-height: 300px;
+  overflow-y: auto;
+  font-family: "Cascadia Code", "Fira Code", "JetBrains Mono", Consolas, "Source Code Pro", monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #7ee787;
+  white-space: pre-wrap;
+  word-break: break-all;
+  scroll-behavior: smooth;
+}
+
+.thinking-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.thinking-content::-webkit-scrollbar-track {
+  background: #161b22;
+}
+
+.thinking-content::-webkit-scrollbar-thumb {
+  background: #30363d;
+  border-radius: 3px;
+}
+
+.thinking-content::-webkit-scrollbar-thumb:hover {
+  background: #484f58;
+}
+
+.thinking-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 15px;
+  background: #7ee787;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  animation: blink-cursor 1s step-end infinite;
+}
+
+.thinking-cursor.done {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes blink-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ========== Footer ========== */
+.footer {
+  text-align: center;
+  padding: 24px 0 0;
+  font-size: 12px;
+  color: #a0aec0;
+}
+</style>
+</head>
+<body>
+
+<div id="hostWarning" style="display:none; background:#fff3cd; border:1px solid #ffc107; color:#856404; text-align:center; padding:12px 20px; font-size:14px; margin:0;">
+  ⚠️ Warning: You are accessing this page via http://0.0.0.0:8000 which may not work correctly. 0.0.0.0 is a server bind address, not a valid browser destination. Please use http://localhost:8000 instead.
+</div>
+
+<div class="container">
+
+  <header class="header">
+    <h1>销售客户心理分析系统</h1>
+    <p class="subtitle">基于 AI 深度分析销售对话中的客户心理，精准识别需求、意向与性格特质</p>
+  </header>
+
+  <section class="input-section">
+    <textarea id="dialogueInput" placeholder="请输入销售与客户的对话文本..."></textarea>
+    <div class="input-footer">
+      <span class="char-count" id="charCount">0 字</span>
+      <button class="btn-analyze" id="analyzeBtn" onclick="handleAnalyze()">
+        <span id="btnText">开始分析</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="error-box" id="errorBox">
+    <span class="error-icon">⚠️</span>
+    <span id="errorMessage"></span>
+  </div>
+
+  <section class="results-section" id="resultsSection">
+    <p class="section-divider">◆ 分析结果 ◆</p>
+    <div class="card-grid">
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon needs">🎯</div>
+          <span class="card-title">客户需求</span>
+        </div>
+        <div id="cardNeeds"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon intent">📊</div>
+          <span class="card-title">购买意向</span>
+        </div>
+        <div id="cardIntent"></div>
+      </div>
+
+      <div class="card full-width">
+        <div class="card-header">
+          <div class="card-icon personality">🧠</div>
+          <span class="card-title">性格特质（大五人格）</span>
+        </div>
+        <div id="cardPersonality"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon profile">👤</div>
+          <span class="card-title">客户画像</span>
+        </div>
+        <div id="cardProfile"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon marketing">💡</div>
+          <span class="card-title">营销建议</span>
+        </div>
+        <div id="cardMarketing"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="thinking-panel" id="thinkingPanel">
+    <div class="thinking-header" onclick="toggleThinking()">
+      <div class="thinking-title">
+        <span>🧠 AI 思考过程</span>
+        <span class="thinking-status" id="thinkingStatus"></span>
+      </div>
+      <button class="thinking-toggle" id="thinkingToggle">▼</button>
+    </div>
+    <div class="thinking-content" id="thinkingContent"></div>
+  </div>
+
+  <footer class="footer">
+    <p>销售客户心理分析系统 &copy; 2026</p>
+  </footer>
+
+</div>
+
+<script>
+// Detect if user accessed via 0.0.0.0
+if (window.location.hostname === '0.0.0.0') {
+  var warning = document.getElementById('hostWarning');
+  if (warning) { warning.style.display = 'block'; }
+}
+
+var dialogueInput = document.getElementById('dialogueInput');
+var charCount = document.getElementById('charCount');
+var analyzeBtn = document.getElementById('analyzeBtn');
+var btnText = document.getElementById('btnText');
+var errorBox = document.getElementById('errorBox');
+var errorMessage = document.getElementById('errorMessage');
+var resultsSection = document.getElementById('resultsSection');
+var thinkingPanel = document.getElementById('thinkingPanel');
+var thinkingContent = document.getElementById('thinkingContent');
+var thinkingStatus = document.getElementById('thinkingStatus');
+
+dialogueInput.addEventListener('input', function () {
+  var len = this.value.length;
+  charCount.textContent = len + ' \u5b57';
+});
+
+async function handleAnalyze() {
+  var text = dialogueInput.value.trim();
+  if (!text) {
+    showError('\u8bf7\u8f93\u5165\u9500\u552e\u4e0e\u5ba2\u6237\u7684\u5bf9\u8bdd\u6587\u672c');
+    return;
+  }
+  if (text.length < 20) {
+    showError('\u5bf9\u8bdd\u5185\u5bb9\u8fc7\u77ed\uff0c\u8bf7\u81f3\u5c11\u8f93\u516520\u4e2a\u5b57\u4ee5\u8fdb\u884c\u6709\u6548\u5206\u6790');
+    return;
+  }
+
+  hideError();
+  hideResults();
+  setLoading(true);
+  showThinkingPanel();
+  thinkingContent.textContent = '';
+  thinkingStatus.textContent = '\u5206\u6790\u4e2d...';
+  var cursor = document.createElement('span');
+  cursor.className = 'thinking-cursor';
+  thinkingContent.appendChild(cursor);
+
+  var fullText = '';
+  var abortController = new AbortController();
+
+  try {
+    var url = '/api/analyze/stream?text=' + encodeURIComponent(text);
+    var response = await fetch(url, { signal: abortController.signal });
+
+    if (!response.ok) {
+      throw new Error('\u6d41\u5f0f\u5206\u6790\u8bf7\u6c42\u5931\u8d25 (HTTP ' + response.status + ')');
+    }
+
+    var reader = response.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = '';
+
+    while (true) {
+      var result = await reader.read();
+      if (result.done) break;
+
+      buffer += decoder.decode(result.value, { stream: true });
+      var lines = buffer.split('\n');
+      buffer = lines.pop() || '';
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i].trim();
+        if (!line || !line.startsWith('data: ')) continue;
+
+        var payload = line.substring(6);
+
+        if (payload === '[DONE]') {
+          thinkingStatus.textContent = '\u5206\u6790\u5b8c\u6210';
+          var cursors = thinkingContent.querySelectorAll('.thinking-cursor');
+          for (var c = 0; c < cursors.length; c++) {
+            cursors[c].classList.add('done');
+          }
+
+          try {
+            var data = parseResponse(fullText);
+            if (data.error) {
+              throw new Error('\u5206\u6790\u7ed3\u679c\u89e3\u6790\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5');
+            }
+            renderResults(data);
+            showResults();
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } catch (parseErr) {
+            showError('\u5206\u6790\u7ed3\u679c\u89e3\u6790\u5931\u8d25\uff1a' + parseErr.message);
+          }
+          return;
+        }
+
+        try {
+          var parsed = JSON.parse(payload);
+          if (parsed.error) {
+            throw new Error(parsed.error);
+          }
+          if (parsed.token) {
+            fullText += parsed.token;
+            thinkingContent.insertBefore(document.createTextNode(parsed.token), cursor);
+            thinkingContent.scrollTop = thinkingContent.scrollHeight;
+          }
+        } catch (parseErr) {
+          if (parseErr.message && parseErr.message.indexOf('JSON') !== -1) {
+            continue;
+          }
+          throw parseErr;
+        }
+      }
+    }
+  } catch (err) {
+    if (err.name === 'AbortError') return;
+    thinkingStatus.textContent = '\u5f02\u5e38\u4e2d\u65ad';
+    var cursors = thinkingContent.querySelectorAll('.thinking-cursor');
+    for (var c = 0; c < cursors.length; c++) {
+      cursors[c].classList.add('done');
+    }
+    if (err.name === 'TypeError' && err.message.indexOf('fetch') !== -1) {
+      showError('\u7f51\u7edc\u8fde\u63a5\u5931\u8d25\uff0c\u8bf7\u68c0\u67e5\u7f51\u7edc\u540e\u91cd\u8bd5');
+    } else {
+      showError(err.message || '\u5206\u6790\u670d\u52a1\u5f02\u5e38\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5');
+    }
+  } finally {
+    setLoading(false);
+  }
+}
+
+function setLoading(isLoading) {
+  analyzeBtn.disabled = isLoading;
+  if (isLoading) {
+    btnText.innerHTML = '<span class="spinner"></span> \u5206\u6790\u4e2d\u2026';
+  } else {
+    btnText.textContent = '\u5f00\u59cb\u5206\u6790';
+  }
+}
+
+function showError(msg) {
+  errorMessage.textContent = msg;
+  errorBox.classList.add('show');
+}
+
+function hideError() {
+  errorBox.classList.remove('show');
+}
+
+function showResults() {
+  resultsSection.classList.add('show');
+}
+
+function hideResults() {
+  resultsSection.classList.remove('show');
+}
+
+function showThinkingPanel() {
+  thinkingPanel.classList.add('show');
+  thinkingPanel.classList.remove('collapsed');
+}
+
+function toggleThinking() {
+  thinkingPanel.classList.toggle('collapsed');
+}
+
+function parseResponse(rawText) {
+  var cleaned = rawText.trim();
+  var codeMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (codeMatch) {
+    cleaned = codeMatch[1].trim();
+  }
+  try {
+    return JSON.parse(cleaned);
+  } catch (e) {}
+  var bracketMatch = cleaned.match(/\{[\s\S]*\}/);
+  if (bracketMatch) {
+    try {
+      return JSON.parse(bracketMatch[0]);
+    } catch (e) {}
+  }
+  return { error: 'failed_to_parse_response', raw: rawText };
+}
+
+function renderResults(data) {
+  renderNeeds(data.needs);
+  renderIntent(data.purchase_intent);
+  renderPersonality(data.personality);
+  renderProfile(data.profile);
+  renderMarketing(data.marketing);
+}
+
+function renderNeeds(needs) {
+  if (!needs) return;
+  var html = '';
+  if (needs.explicit && needs.explicit.length > 0) {
+    html += '<div class="field-label">\u663e\u6027\u9700\u6c42</div>';
+    html += '<div class="tag-list">';
+    needs.explicit.forEach(function (item) {
+      html += '<span class="tag">' + escapeHtml(item) + '</span>';
+    });
+    html += '</div>';
+  }
+  if (needs.implicit && needs.implicit.length > 0) {
+    html += '<div class="field-label">\u9690\u6027\u9700\u6c42</div>';
+    html += '<div class="tag-list">';
+    needs.implicit.forEach(function (item) {
+      html += '<span class="tag">' + escapeHtml(item) + '</span>';
+    });
+    html += '</div>';
+  }
+  if (needs.summary) {
+    html += '<div class="field-label">\u9700\u6c42\u603b\u7ed3</div>';
+    html += '<div class="summary-text">' + escapeHtml(needs.summary) + '</div>';
+  }
+  document.getElementById('cardNeeds').innerHTML = html || '<div class="text-line">\u6682\u65e0\u6570\u636e</div>';
+}
+
+function renderIntent(intent) {
+  if (!intent) return;
+  var level = (intent.level || '').toLowerCase();
+  var levelClass = (level === '\u9ad8' || level === 'high') ? 'high' :
+                   (level === '\u4e2d' || level === 'medium') ? 'medium' : 'low';
+  var levelText = intent.level || '\u672a\u77e5';
+  var score = parseInt(intent.score) || 0;
+  var html = '';
+
+  html += '<div class="field-label">\u610f\u5411\u7b49\u7ea7</div>';
+  html += '<div class="intent-level ' + levelClass + '">';
+  html += '<span class="intent-dot ' + levelClass + '"></span>';
+  html += escapeHtml(levelText);
+  html += '</div>';
+
+  html += '<div class="field-label">\u610f\u5411\u8bc4\u5206</div>';
+  html += '<div class="score-bar">';
+  html += '<div class="progress-bar-wrapper">';
+  html += '<div class="progress-bar-fill score" style="width: ' + score + '%"></div>';
+  html += '</div>';
+  html += '<span class="score-number">' + score + '</span>';
+  html += '</div>';
+
+  if (intent.evidence && intent.evidence.length > 0) {
+    html += '<div class="field-label">\u5224\u65ad\u4f9d\u636e</div>';
+    html += '<ul class="evidence-list">';
+    intent.evidence.forEach(function (item) {
+      html += '<li class="intent-evidence">' + escapeHtml(item) + '</li>';
+    });
+    html += '</ul>';
+  }
+
+  if (intent.suggestion) {
+    html += '<div class="field-label">\u8ddf\u8fdb\u5efa\u8bae</div>';
+    html += '<div class="summary-text">' + escapeHtml(intent.suggestion) + '</div>';
+  }
+
+  document.getElementById('cardIntent').innerHTML = html || '<div class="text-line">\u6682\u65e0\u6570\u636e</div>';
+}
+
+function renderPersonality(personality) {
+  if (!personality) return;
+  var traits = [
+    { label: '\u5f00\u653e\u6027', value: personality.openness },
+    { label: '\u5c3d\u8d23\u6027', value: personality.conscientiousness },
+    { label: '\u5916\u5411\u6027', value: personality.extraversion },
+    { label: '\u5b9c\u4eba\u6027', value: personality.agreeableness },
+    { label: '\u795e\u7ecf\u8d28', value: personality.neuroticism }
+  ];
+  var html = '';
+
+  traits.forEach(function (trait) {
+    var val = parseInt(trait.value) || 0;
+    var pct = val * 10;
+    html += '<div class="progress-row">';
+    html += '<span class="progress-label">' + trait.label + '</span>';
+    html += '<div class="progress-bar-wrapper">';
+    html += '<div class="progress-bar-fill personality" style="width: ' + pct + '%"></div>';
+    html += '</div>';
+    html += '<span class="progress-value">' + val + '</span>';
+    html += '</div>';
+  });
+
+  if (personality.summary) {
+    html += '<div class="field-label" style="margin-top:16px;">\u6027\u683c\u6982\u8ff0</div>';
+    html += '<div class="summary-text">' + escapeHtml(personality.summary) + '</div>';
+  }
+
+  document.getElementById('cardPersonality').innerHTML = html || '<div class="text-line">\u6682\u65e0\u6570\u636e</div>';
+}
+
+function renderProfile(profile) {
+  if (!profile) return;
+  var html = '';
+  var priority = (profile.priority || '').toLowerCase();
+  var priorityClass = (priority === '\u9ad8' || priority === 'high') ? 'high' :
+                      (priority === '\u4e2d' || priority === 'medium') ? 'medium' : 'low';
+
+  if (profile.type) {
+    html += '<div class="field-label">\u5ba2\u6237\u7c7b\u578b</div>';
+    html += '<div class="profile-types">';
+    html += '<span class="profile-type-badge">' + escapeHtml(profile.type) + '</span>';
+    html += '</div>';
+  }
+
+  if (profile.traits) {
+    html += '<div class="field-label">\u6027\u683c\u7279\u5f81\u6982\u8ff0</div>';
+    html += '<div class="text-line">' + escapeHtml(profile.traits) + '</div>';
+  }
+
+  if (profile.communication_style) {
+    html += '<div class="field-label">\u6c9f\u901a\u7b56\u7565\u5efa\u8bae</div>';
+    html += '<div class="text-line">' + escapeHtml(profile.communication_style) + '</div>';
+  }
+
+  if (profile.priority) {
+    html += '<div class="field-label">\u8ddf\u8fdb\u4f18\u5148\u7ea7</div>';
+    html += '<span class="priority-badge ' + priorityClass + '">' + escapeHtml(profile.priority) + '</span>';
+  }
+
+  document.getElementById('cardProfile').innerHTML = html || '<div class="text-line">\u6682\u65e0\u6570\u636e</div>';
+}
+
+function renderMarketing(marketing) {
+  if (!marketing) return;
+  var html = '';
+
+  if (marketing.communication_method) {
+    html += '<div class="field-label">\u63a8\u8350\u6c9f\u901a\u65b9\u5f0f</div>';
+    html += '<div class="text-line">' + escapeHtml(marketing.communication_method) + '</div>';
+  }
+
+  if (marketing.product_direction) {
+    html += '<div class="field-label">\u4ea7\u54c1\u63a8\u8350\u65b9\u5411</div>';
+    html += '<div class="text-line">' + escapeHtml(marketing.product_direction) + '</div>';
+  }
+
+  if (marketing.key_points && marketing.key_points.length > 0) {
+    html += '<div class="field-label">\u5173\u952e\u6253\u52a8\u70b9</div>';
+    html += '<ul class="evidence-list">';
+    marketing.key_points.forEach(function (item) {
+      html += '<li class="marketing-point">' + escapeHtml(item) + '</li>';
+    });
+    html += '</ul>';
+  }
+
+  if (marketing.cautions && marketing.cautions.length > 0) {
+    html += '<div class="field-label">\u6ce8\u610f\u4e8b\u9879</div>';
+    html += '<ul class="evidence-list">';
+    marketing.cautions.forEach(function (item) {
+      html += '<li class="caution">' + escapeHtml(item) + '</li>';
+    });
+    html += '</ul>';
+  }
+
+  document.getElementById('cardMarketing').innerHTML = html || '<div class="text-line">\u6682\u65e0\u6570\u636e</div>';
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  var div = document.createElement('div');
+  div.appendChild(document.createTextNode(str));
+  return div.innerHTML;
+}
+</script>
+
+</body>
+</html>
